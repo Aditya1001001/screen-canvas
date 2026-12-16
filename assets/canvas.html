@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screen canvas</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#1e1f22;font-family:system-ui,-apple-system,sans-serif;color:#d8d9dc;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(#2c2d31 1px,transparent 1px);background-size:22px 22px}
+.bar{position:fixed;top:0;left:0;right:0;height:48px;background:#151618;border-bottom:1px solid #2a2b2f;display:flex;align-items:center;gap:18px;padding:0 18px;z-index:10;font-size:12.5px;white-space:nowrap;overflow:hidden}
+.bar b{font-weight:650;color:#f1f1f2}
+.bar .note{color:#8a8c93;overflow:hidden;text-overflow:ellipsis}
+.bar .hint{margin-left:auto;color:#74767d}
+.bar .zoom{color:#a5a7ad;font-variant-numeric:tabular-nums;width:44px;text-align:right}
+#vp{position:fixed;inset:48px 0 0 0;cursor:grab}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+/* group header: a block with a known height, so frame labels never collide with it */
+.group{position:absolute;left:0;height:var(--gh);max-width:var(--gw);display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.group h2{font-size:40px;font-weight:700;color:#f1f1f2;letter-spacing:-.01em;line-height:1.1}
+.group p{font-size:22px;color:#8a8c93;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame{position:absolute}
+.frame .lab{position:absolute;left:0;right:0;bottom:calc(100% + 14px);display:flex;gap:14px;align-items:baseline;white-space:nowrap;overflow:hidden}
+.frame .lab b{font-size:24px;font-weight:600;color:#e4e5e8;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.frame .lab small{font-size:17px;color:#7b7d84;flex:none}
+.frame .lab a{font-size:17px;color:#ff9a4d;text-decoration:none;flex:none;margin-left:auto}
+.frame iframe{border:0;border-radius:10px;background:#0e0f11;box-shadow:0 20px 60px rgba(0,0,0,.5);display:block}
+.shield{position:absolute;inset:0;display:none}
+#vp.drag .shield,#vp.space .shield{display:block}
+</style>
+</head>
+<body>
+<div class="bar"><b id="ttl"></b><span class="note" id="nt"></span><span class="hint">Scroll to pan · ⌘/Ctrl + scroll to zoom · hold Space to drag over screens · F to fit</span><span class="zoom" id="z"></span></div>
+<div id="vp"><div id="world"></div></div>
+<script>
+/* ======================= CONFIG: edit this block only ======================= */
+const CANVAS={
+  title:'Project · Round N',
+  note:'One line about what this round explores',
+  frame:{w:1320,h:900},            // default frame size; a group or frame can override with w/h
+  groups:[
+    {title:'Screen name',sub:'What the iterations on this row explore',frames:[
+      {name:'1 · Short name',src:'app.html?frame=1&v=1#screen',note:'Optional short note'},
+    ]},
+  ],
+};
+/* ============================================================================ */
+const GX=140,GH=110,LABEL=56,GY=200;
+const world=document.getElementById('world');
+document.getElementById('ttl').textContent=CANVAS.title;document.getElementById('nt').textContent=CANVAS.note||'';document.title=CANVAS.title;
+function build(){
+  world.innerHTML='';let y=0,maxW=0;
+  CANVAS.groups.forEach(g=>{
+    const fw=g.w||CANVAS.frame.w,fh=g.h||CANVAS.frame.h;
+    const rowW=g.frames.reduce((a,f)=>a+(f.w||fw),0)+GX*(g.frames.length-1);maxW=Math.max(maxW,rowW);
+    const h=document.createElement('div');h.className='group';h.style.top=y+'px';h.style.setProperty('--gh',GH+'px');h.style.setProperty('--gw',Math.max(rowW,fw)+'px');
+    h.innerHTML=`<h2></h2><p></p>`;h.querySelector('h2').textContent=g.title;h.querySelector('p').textContent=g.sub||'';world.appendChild(h);
+    y+=GH+LABEL+24;let x=0,rowH=0;
+    g.frames.forEach(f=>{
+      const w=f.w||fw,hh=f.h||fh;const d=document.createElement('div');d.className='frame';d.style.left=x+'px';d.style.top=y+'px';d.style.width=w+'px';
+      const open=f.open||f.src.replace(/([?&])frame=1&?/,'$1').replace(/[?&]$/,'');
+      d.innerHTML=`<div class="lab"><b></b><small></small><a target="_blank">Open ↗</a></div><iframe loading="lazy" style="width:${w}px;height:${hh}px"></iframe><div class="shield"></div>`;
+      d.querySelector('b').textContent=f.name;d.querySelector('small').textContent=f.note||'';d.querySelector('a').href=open;d.querySelector('iframe').src=f.src;
+      world.appendChild(d);x+=w+GX;rowH=Math.max(rowH,hh);
+    });
+    y+=rowH+GY;
+  });
+  world.dataset.w=maxW;world.dataset.h=y-GY;
+}
+let s=.4,tx=60,ty=60;const vp=document.getElementById('vp'),zl=document.getElementById('z');
+function apply(){world.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;zl.textContent=Math.round(s*100)+'%'}
+function fit(){const W=+world.dataset.w,H=+world.dataset.h;s=Math.min((innerWidth-120)/W,(innerHeight-48-120)/H,1);tx=(innerWidth-W*s)/2;ty=60;apply()}
+vp.addEventListener('wheel',e=>{e.preventDefault();
+  if(e.ctrlKey||e.metaKey){const r=vp.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,ns=Math.min(2,Math.max(.05,s*Math.exp(-e.deltaY*.01)));tx=mx-(mx-tx)*ns/s;ty=my-(my-ty)*ns/s;s=ns}
+  else{tx-=e.deltaX;ty-=e.deltaY}apply()},{passive:false});
+let drag=null,space=false;
+vp.addEventListener('mousedown',e=>{if(e.target.closest('iframe')&&!space)return;if(e.target.closest('a'))return;drag={x:e.clientX,y:e.clientY,tx,ty};vp.classList.add('drag')});
+addEventListener('mousemove',e=>{if(!drag)return;tx=drag.tx+e.clientX-drag.x;ty=drag.ty+e.clientY-drag.y;apply()});
+addEventListener('mouseup',()=>{drag=null;vp.classList.remove('drag')});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!space){space=true;vp.classList.add('space');e.preventDefault()}if(e.key==='f'||e.key==='F')fit()});
+addEventListener('keyup',e=>{if(e.code==='Space'){space=false;vp.classList.remove('space')}});
+build();fit();
+</script>
+</body>
+</html>
