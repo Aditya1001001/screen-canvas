@@ -6,9 +6,7 @@ Your agent designs app screens as HTML. Every iteration of every screen sits sid
 
 It's an [Agent Skill](https://agentskills.io), so it works with any coding agent that supports skills: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others. No account, no subscription, nothing leaves your machine.
 
-![Every screen and every iteration on one canvas](docs/demo/overview.gif)
-
-▶ **[Watch the launch video](docs/demo/launch.mp4)** (66 seconds) · or the [plain walkthrough](docs/demo/demo.mp4) (70 seconds)
+▶ **[Watch the launch video](docs/demo/launch.mp4)** (60 seconds) · or the [plain walkthrough](docs/demo/demo.mp4) (72 seconds)
 
 ## Why
 
@@ -19,6 +17,8 @@ Design tools charge per seat and per file. If all you do is look at what your ag
 ### See every iteration at once
 
 Each row is a screen and each column is an iteration, so you compare versions side by side instead of flipping between tabs. Scroll to pan, ⌘/Ctrl + scroll to zoom. It stays smooth with dozens of screens: ones far off screen are unloaded until you come back to them.
+
+![Every screen and every iteration on one canvas](docs/demo/overview.gif)
 
 ### Screens stay still until you double-click
 
@@ -32,13 +32,19 @@ Select a screen to see it at phone, tablet or desktop size, or any custom size. 
 
 ![Phone, tablet and desktop sizes](docs/demo/sizes.gif)
 
+### Pick a canvas colour
+
+Light designs stand out on a dark canvas, and dark designs on a light one. Switch between Dark, Light (Figma's default), Black and Paper, or pick any colour. Your choice is remembered for each canvas, and an agent can set one for a round.
+
+![Canvas colour presets](docs/demo/themes.gif)
+
 ### Feedback goes straight to your agent
 
 Press C and click anywhere on a screen to leave a comment. Mark screens keep, maybe or drop. Then press **Send to agent**:
 
 - Your agent gets every open comment, with the screen, the spot, and the element you pointed at (like `button "Export CSV"`), plus your verdicts.
 - It makes the changes, and the screens on the canvas reload by themselves.
-- It replies on the canvas and marks the comments it dealt with as resolved.
+- It replies right on the comments it dealt with, and marks them resolved.
 
 If your agent isn't listening at that moment, the feedback waits for it. Or press **Copy as prompt** and paste it into any chat.
 
@@ -113,7 +119,6 @@ Everything runs on your machine. The server only listens on `127.0.0.1` and refu
 
 This is early. The canvas and the feedback loop work. Next up:
 
-- Canvas themes: a few background presets plus your own colour, to suit the UI you're designing
 - One-step installs from plugin marketplaces and skill catalogues
 - A cross-platform screenshot script for the agent's self-check (today's `shoot.sh` is macOS-first)
 - A starter template for new rounds
@@ -123,3 +128,5 @@ Feedback and ideas are welcome: [open an issue](https://github.com/Aditya1001001
 ## License
 
 [MIT](LICENSE)
+
+Music in the launch video: "Inspired" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

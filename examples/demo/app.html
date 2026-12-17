@@ -16,7 +16,8 @@ body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:v
 .o-side{width:232px;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;flex:none}
 .o-logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;padding:0 8px 18px}
 .o-logo i{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#7c7cff,#5b5bf6 55%,#3b82f6);display:inline-block}
-.o-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--t2);font-weight:500}
+.o-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--t2);font-weight:500;cursor:pointer}
+.o-nav:hover{background:#f3f4f6}
 .o-nav.on{background:var(--acc2);color:var(--acc)}
 .o-nav b{margin-left:auto;font-size:11px;background:var(--acc);color:#fff;border-radius:9px;padding:0 7px}
 .o-main{flex:1;padding:28px 36px;min-width:0}
@@ -26,6 +27,10 @@ body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:v
 .o-top .sp{flex:1}
 .o-btn{font:inherit;font-weight:600;border:0;border-radius:9px;padding:9px 15px;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
 .o-btn.ghost{background:#fff;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+.o-btn:hover{filter:brightness(.96)}
+.o-btn.ghost.on{background:var(--acc2);color:var(--acc);box-shadow:inset 0 0 0 1px #c7cbff}
+.o-row{transition:opacity .2s}
+.o-card .o-row.hide{display:none}
 .o-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .o-card h3{font-size:13px;color:var(--t2);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .o-grid{display:grid;gap:16px}
@@ -61,7 +66,7 @@ body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:v
 <body>
 <script>
 (()=>{
-const q=new URLSearchParams(location.search),v=q.get('v')||'1',screen=(location.hash||'#today').slice(1);
+const q=new URLSearchParams(location.search),v=q.get('v')||'1';
 const S='<span class="o-sample">SAMPLE</span>';
 const team=[['Maya','#f97316','Shipped the billing page fix','Reviewing onboarding copy',''],
   ['Jon','#0ea5e9','Paired on the import bug','Finishing CSV import','Waiting on API keys from Ops'],
@@ -127,8 +132,23 @@ phone3:()=>`<div class="o-ph"><header><div class="o-muted">Tuesday</div><h1>Toda
 <div class="o-card"><h3>Needs you</h3>${blockers.map(t=>`<div class="o-row">${av(t[0],t[1])}<div class="t"><b>${t[0]}</b><p>${t[4]}</p></div></div>`).join('')}</div></main>
 <nav class="o-tabs"><span class="on">Today</span><span>Updates</span><span>Team</span></nav></div>`,
 };
-const f=V[screen+v];
-document.body.innerHTML=f?f():`<div style="margin:60px;padding:24px;border:2px dashed #dc2626;border-radius:12px;color:#dc2626;font:600 18px system-ui">MISSING: no screen "${screen}" in iteration ${v}</div>`;
+function render(){
+  const screen=(location.hash||'#today').slice(1),f=V[screen+v];
+  document.body.innerHTML=f?f():`<div style="margin:60px;padding:24px;border:2px dashed #dc2626;border-radius:12px;color:#dc2626;font:600 18px system-ui">MISSING: no screen "${screen}" in iteration ${v}</div>`;
+}
+render();addEventListener('hashchange',render);
+// A little real behaviour, so using a screen on the canvas feels like the app:
+// the sidebar switches screens, and Filter narrows the team feed to who is blocked.
+const NAV={Today:'today',Updates:'post'};
+document.addEventListener('click',e=>{
+  const n=e.target.closest('.o-nav');
+  if(n){const to=NAV[n.firstChild.textContent.trim()];if(to&&V[to+v])location.hash=to;return}
+  const b=e.target.closest('.o-btn.ghost');
+  if(b&&b.textContent.trim().startsWith('Filter')){
+    const on=b.classList.toggle('on');b.textContent=on?'Filter: blocked':'Filter';
+    b.closest('.o-main').querySelectorAll('.o-row').forEach(r=>{if(r.querySelector('.o-pill.ok'))r.classList.toggle('hide',on)});
+  }
+});
 })();
 </script>
 </body>

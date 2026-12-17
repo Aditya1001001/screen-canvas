@@ -60,6 +60,7 @@ Copy `assets/canvas.html` into the round folder and **edit only the JSON block w
   "title": "Project · Round 5",
   "note": "What this round explores, in one line",
   "frame": "desktop",
+  "theme": "dark",
   "groups": [
     {
       "title": "Brief",
@@ -73,6 +74,7 @@ Copy `assets/canvas.html` into the round folder and **edit only the JSON block w
 ```
 
 - `frame` (on the canvas, a group or a single frame) is `"phone"` (390×844), `"tablet"` (834×1194), `"desktop"` (1440×900) or `{"w": 1320, "h": 900}`.
+- `theme` sets the canvas colour: `"dark"` (default), `"light"` (Figma's default light grey), `"black"`, `"paper"`, or any hex colour such as `"#2d4a6b"`. Pick one the designs stand out against: light UIs on dark or black, dark UIs on light or paper. The user can change it from the canvas, and their choice wins.
 - One row per screen, one frame per iteration. Keep `sub` to one line; longer text is cut off.
 - The canvas keeps row names, labels and frames from overlapping. The user can still resize or duplicate frames at other sizes while reviewing.
 
@@ -123,6 +125,6 @@ The feedback lists each open comment with its screen, its position in screen pix
 python3 <skill-dir>/scripts/serve.py reply <round-dir> "What changed, in a sentence or two" --resolve 3 4
 ```
 
-The message appears on the canvas, and the listed comment numbers are marked resolved. Changed screens reload on the canvas by themselves while the server runs. Then run `wait` again for the next batch.
+The message shows as a reply on each listed comment, and those comments are marked resolved. List the comments you dealt with so the user sees your reply where they left the feedback. Changed screens reload on the canvas by themselves while the server runs. Then run `wait` again for the next batch.
 
 Don't commit mockups, `feedback.json` or the `.screen-canvas/` folder (where the server and `wait` pass messages) unless the user asks. Start each new round in a new folder, so earlier rounds stay comparable. At the start of a new round, read the previous round's `feedback.json` and say what carries forward.
