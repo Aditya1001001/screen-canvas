@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1280px;height:640px;overflow:hidden;background:#141518}
+  body{font-family:-apple-system,"SF Pro Display","Inter",system-ui,sans-serif;color:#e4e5e8;position:relative;
+    background-image:radial-gradient(#2b2c30 1.2px,transparent 1.2px);background-size:22px 22px}
+  .glow{position:absolute;inset:0;background:radial-gradient(700px 420px at 92% 40%,rgba(76,157,255,.18),transparent 70%)}
+  .copy{position:absolute;left:72px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:17px;color:#9aa0a8;margin-bottom:22px}
+  .tag i{width:9px;height:9px;border-radius:50%;background:#3fb950;display:inline-block}
+  h1{margin:0;font-size:68px;line-height:1;letter-spacing:-2px;font-weight:750}
+  p{margin:22px 0 0;font-size:26px;line-height:1.35;color:#b4b8bf;letter-spacing:-.2px}
+  p b{color:#e4e5e8;font-weight:600}
+  .agents{margin-top:34px;font-size:16px;color:#7d828a;line-height:1.5}
+  .shot{position:absolute;left:600px;top:70px;width:900px;border-radius:14px;overflow:hidden;
+    box-shadow:0 0 0 1px #2f3136,0 30px 80px rgba(0,0,0,.6)}
+  .shot img{display:block;width:1150px;margin-left:-215px}
+  .pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 4px;background:#4c9dff;color:#fff;
+    font:700 15px/30px system-ui;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+  .chip{position:absolute;font:600 13px/1 system-ui;padding:6px 10px;border-radius:999px}
+</style></head>
+<body>
+  <div class="glow"></div>
+  <div class="copy">
+    <div class="tag"><i></i>An Agent Skill · free &amp; local</div>
+    <h1>screen-canvas</h1>
+    <p>Every UI iteration your agent makes, <b>side by side</b> on one canvas. Comment, pick, and <b>send it back</b>.</p>
+    <div class="agents">Claude Code · Codex · Cursor · Gemini CLI · Copilot · OpenCode</div>
+  </div>
+  <div class="shot"><img src="canvas.png"></div>
+  <div class="pin" style="left:742px;top:228px">1</div>
+  <div class="pin" style="left:955px;top:425px">2</div>
+  <div class="chip" style="left:1165px;top:262px;background:#163a22;color:#3fb950">Keep</div>
+</body></html>
