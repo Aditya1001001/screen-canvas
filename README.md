@@ -84,10 +84,10 @@ gh skill install Aditya1001001/screen-canvas
 
 ```sh
 # Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others that read ~/.agents/skills
-git clone https://github.com/Aditya1001001/screen-canvas ~/.agents/skills/screen-canvas
+git clone --depth 1 https://github.com/Aditya1001001/screen-canvas ~/.agents/skills/screen-canvas
 
 # Claude Code
-git clone https://github.com/Aditya1001001/screen-canvas ~/.claude/skills/screen-canvas
+git clone --depth 1 https://github.com/Aditya1001001/screen-canvas ~/.claude/skills/screen-canvas
 ```
 
 If your agent reads skills from somewhere else, put the folder there. All it needs is `SKILL.md` and the files next to it.
