@@ -40,7 +40,7 @@ Spread the iterations along density. Make **iteration 1 the sparsest** version t
 
 ## 3. Gather references (optional)
 
-If a Mobbin MCP or screenshots are available, find 2–4 shipped references per screen. Say what to borrow from each, and let the user pick before building. Save their picks to memory.
+If you have a source of real app screens (for example a Mobbin MCP server, or screenshots the user shares), find 2–4 shipped references per screen. Say what to borrow from each, and let the user pick before building. Save their picks wherever the project keeps notes for agents, so later rounds can reuse them.
 
 ## 4. Build `app.html`
 
@@ -49,7 +49,7 @@ If a Mobbin MCP or screenshots are available, find 2–4 shipped references per 
 - Render only the requested screen: one function per screen and iteration (`V[screen+N]`) returns `{html, draw}`. Keep shared data, chart helpers and components above those functions.
 - Use real data where the project has it. Mark every sample or illustrative number in the UI itself, with a small "SAMPLE" or "ILLUSTRATIVE" tag.
 - **Reuse with care.** When reusing CSS from an earlier round, check new class names against the old ones. Generic names like `.row` and `.big` collide and silently break layouts. Prefix new ones.
-- Follow the project's design rules (CLAUDE.md, memory) and the user's stated dislikes. Don't add toggles or mockup controls to the screens.
+- Follow the project's design rules (AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/rules or whatever the project uses, plus any saved notes) and the user's stated dislikes. Don't add toggles or mockup controls to the screens.
 
 ## 5. Build `canvas.html`
 
