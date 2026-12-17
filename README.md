@@ -6,6 +6,12 @@ Your agent designs app screens as HTML. Every iteration of every screen sits sid
 
 It's an [Agent Skill](https://agentskills.io), so it works with any coding agent that supports skills: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others. No account, no subscription, nothing leaves your machine.
 
+
+
+https://github.com/user-attachments/assets/d0e25733-696f-45fd-bfa8-62f91441b4fb
+
+
+
 ▶ **[Watch the launch video](https://github.com/Aditya1001001/screen-canvas/blob/media/launch.mp4)** (60 seconds) · or the [plain walkthrough](https://github.com/Aditya1001001/screen-canvas/blob/media/demo.mp4) (72 seconds)
 
 ## Why
