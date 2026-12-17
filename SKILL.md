@@ -80,14 +80,26 @@ Copy `assets/canvas.html` into the round folder and **edit only the JSON block w
 
 ## 6. Check before showing
 
-Run `scripts/shoot.sh <round-dir> <out-dir> <screens> <iterations>`. It screenshots every frame in headless Chrome and writes one contact sheet per screen. Look at every sheet and fix:
+```sh
+python3 <skill-dir>/scripts/shoot.py <round-dir>
+```
+
+It reads the rows, iterations and sizes from `canvas.html`, screenshots every frame at its own size in a headless Chrome-family browser (Chrome, Chromium, Edge or Brave), and prints:
+
+- one contact sheet per screen
+- a screenshot of `canvas.html` itself
+- every JavaScript error, `console.error` and file that failed to load, per frame. It exits with 1 if there were any.
+
+Look at every sheet and fix:
 
 - broken layouts
 - overlapping text
 - empty charts
-- console errors
+- anything it reported
 
-Also screenshot `canvas.html` itself. Run `node --check` on the extracted script after large edits.
+Then run it again. Use `--rows 2,3` to re-check only the rows you changed. If no browser is found, set `CHROME=/path/to/browser`.
+
+The screenshots go to `<round-dir>/.shots/`, where the canvas also uses them as thumbnails for screens far from view. Don't commit `.shots/`.
 
 ## 7. Present the round and listen for feedback
 

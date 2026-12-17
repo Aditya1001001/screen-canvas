@@ -94,7 +94,7 @@ git clone --depth 1 https://github.com/Aditya1001001/screen-canvas ~/.claude/ski
 
 If your agent reads skills from somewhere else, put the folder there. All it needs is `SKILL.md` and the files next to it.
 
-**Needs:** Python 3.8 or later (standard library only) and a modern browser. Nothing else to install.
+**Needs:** Python 3.8 or later (standard library only) and a modern browser. Your agent checks its own designs with screenshots, which needs Chrome, Chromium, Edge or Brave. Nothing else to install.
 
 ## Use it
 
@@ -141,7 +141,6 @@ Everything runs on your machine. The server only listens on `127.0.0.1` and refu
 
 This is early. The canvas and the feedback loop work. Next up:
 
-- A cross-platform screenshot script for the agent's self-check (today's `shoot.sh` is macOS-first)
 - A starter template for new rounds
 
 Feedback and ideas are welcome: [open an issue](https://github.com/Aditya1001001/screen-canvas/issues).
