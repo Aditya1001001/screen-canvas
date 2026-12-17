@@ -53,23 +53,28 @@ If you have a source of real app screens (for example a Mobbin MCP server, or sc
 
 ## 5. Build `canvas.html`
 
-Copy `assets/canvas.html` into the round folder and **edit only the `CANVAS` config block**:
+Copy `assets/canvas.html` into the round folder and **edit only the JSON block with `id="canvas-config"`** at the top:
 
-```js
-const CANVAS={
-  title:'Project · Round 5',
-  note:'What this round explores, in one line',
-  frame:{w:1320,h:900},            // use {w:390,h:844} for phone screens
-  groups:[
-    {title:'Brief',sub:'What varies across this row',frames:[
-      {name:'1 · Sparsest',src:'app.html?frame=1&v=1#brief',note:'Flat buttons'},
-      // one entry per iteration
-    ]},
-  ],
-};
+```json
+{
+  "title": "Project · Round 5",
+  "note": "What this round explores, in one line",
+  "frame": "desktop",
+  "groups": [
+    {
+      "title": "Brief",
+      "sub": "What varies across this row",
+      "frames": [
+        { "name": "1 · Sparsest", "src": "app.html?frame=1&v=1#brief", "note": "Flat buttons" }
+      ]
+    }
+  ]
+}
 ```
 
-The template keeps row headings, frame labels and frames from overlapping. Keep `sub` to one line; anything longer is cut off with an ellipsis. Press F to fit the view.
+- `frame` (on the canvas, a group or a single frame) is `"phone"` (390×844), `"tablet"` (834×1194), `"desktop"` (1440×900) or `{"w": 1320, "h": 900}`.
+- One row per screen, one frame per iteration. Keep `sub` to one line; longer text is cut off.
+- The canvas keeps row names, labels and frames from overlapping. The user can still resize or duplicate frames at other sizes while reviewing.
 
 ## 6. Check before showing
 
@@ -82,11 +87,42 @@ Run `scripts/shoot.sh <round-dir> <out-dir> <screens> <iterations>`. It screensh
 
 Also screenshot `canvas.html` itself. Run `node --check` on the extracted script after large edits.
 
-## 7. Present the round
+## 7. Present the round and listen for feedback
 
-- Link `canvas.html` by absolute path.
-- Give a table of what each iteration tries.
-- List anything marked sample or illustrative.
-- Ask which iterations, or which parts of them, carry forward.
+Start the server for the round folder. Run it in the background, or in a separate terminal, so it keeps running:
 
-Don't commit mockups unless the user asks. Start each new round in a new folder, so earlier rounds stay comparable.
+```sh
+python3 <skill-dir>/scripts/serve.py <round-dir> --open
+```
+
+On Windows use `python` or `py` instead of `python3`. It needs Python 3.8 or later and nothing else.
+
+It prints the canvas address (`http://127.0.0.1:8765/...`), and saves the user's comments and keep / maybe / drop marks to `feedback.json` in the round folder. If it is already running for that folder, it prints the address and exits. Opening `canvas.html` as a file also works, but then feedback stays in the browser and can't be sent to you.
+
+Then tell the user:
+
+- the canvas address
+- a short table of what each iteration tries
+- anything marked sample or illustrative
+- that they can leave comments, mark frames keep / maybe / drop, and press **Send to agent** when ready
+
+Then wait for their feedback:
+
+```sh
+python3 <skill-dir>/scripts/serve.py wait <round-dir>
+```
+
+It blocks until the user presses Send to agent, prints the feedback as Markdown and exits. Feedback sent while nobody was waiting is queued and printed at once.
+
+- **If your agent can run a command in the background and gets woken up when it finishes**, run `wait` that way, so you can keep talking to the user while you wait. If background commands have a time limit, add `--timeout <seconds>` under that limit and start `wait` again when it times out.
+- **Otherwise** run `wait` in the foreground. Or skip it: the user can press **Copy as prompt** on the canvas and paste the feedback into the chat.
+
+The feedback lists each open comment with its screen, its position in screen pixels, and the element it points at when known (for example `button "Export CSV"`). It also lists the verdicts and any sizes the user tried. Comments marked `(new)` arrived since the last send. Act on the feedback in `app.html` (or start the next round if the user asks). Then close the loop:
+
+```sh
+python3 <skill-dir>/scripts/serve.py reply <round-dir> "What changed, in a sentence or two" --resolve 3 4
+```
+
+The message appears on the canvas, and the listed comment numbers are marked resolved. Changed screens reload on the canvas by themselves while the server runs. Then run `wait` again for the next batch.
+
+Don't commit mockups, `feedback.json` or the `.screen-canvas/` folder (where the server and `wait` pass messages) unless the user asks. Start each new round in a new folder, so earlier rounds stay comparable. At the start of a new round, read the previous round's `feedback.json` and say what carries forward.

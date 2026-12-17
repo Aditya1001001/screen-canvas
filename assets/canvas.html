@@ -7,7 +7,8 @@
 <!--
   Screen canvas: every screen and iteration of a design round on one pannable, zoomable board.
   Edit only the JSON block with id="canvas-config" below. Everything else is the canvas itself.
-  Run scripts/serve.py so comments and verdicts are saved to feedback.json next to this file.
+  Run scripts/serve.py so comments and verdicts are saved to feedback.json next to this file,
+  "Send to agent" reaches your coding agent, and changed screens reload by themselves.
 -->
 <script type="application/json" id="canvas-config">
 {
@@ -55,6 +56,16 @@ kbd{font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 5px;bord
 .tb .n{background:var(--raise);border-radius:9px;padding:0 6px;font-size:11px;color:var(--t1)}
 .tb.on .n{background:rgba(255,255,255,.25)}
 .zoom{font-variant-numeric:tabular-nums;min-width:52px;justify-content:flex-end}
+.tb.send{background:var(--accent);color:#fff;font-weight:600;padding:6px 12px}
+.tb.send:hover{background:#3b8cf0;color:#fff}
+.ag{font-size:12px;color:var(--t3);display:none;align-items:center;gap:6px;cursor:pointer;padding:4px 6px;border-radius:6px;max-width:260px}
+.ag.on{display:flex}.ag:hover{background:var(--hover)}
+.ag span{overflow:hidden;text-overflow:ellipsis}
+.ag i{width:7px;height:7px;border-radius:50%;background:var(--t3);flex:none}
+.ag.listening i{background:var(--keep)}.ag.queued i{background:var(--accent)}.ag.queued.away{color:var(--warn)}.ag.queued.away i{background:var(--warn)}
+.ag.working i{background:var(--accent);animation:pulse 1s ease-in-out infinite alternate}
+.ag.replied{color:var(--t2)}.ag.replied i{background:var(--keep)}
+@keyframes pulse{to{opacity:.25}}
 
 /* viewport and world */
 #vp{position:fixed;inset:48px 0 0 0;cursor:default;touch-action:none}
@@ -141,6 +152,26 @@ body.commenting #vp{cursor:crosshair}
 #pop .acts button.pri{background:var(--accent);color:#fff}
 #pop .acts button.danger:hover{color:var(--drop)}
 
+/* send to agent */
+#send{position:fixed;top:56px;right:10px;z-index:30;width:360px;max-width:calc(100vw - 20px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 50px rgba(0,0,0,.55);padding:14px;display:none}
+#send.on{display:block}
+#send h3{font-size:13.5px;font-weight:650;margin-bottom:6px}
+#send .what{color:var(--t2);font-size:12.5px;line-height:1.5;margin-bottom:10px}
+#send textarea{width:100%;min-height:64px;resize:vertical;background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.45;outline:none}
+#send textarea:focus{border-color:var(--accent)}
+#send .who{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--t3);margin:10px 0 0;line-height:1.45}
+#send .who i{width:7px;height:7px;border-radius:50%;background:var(--t3);flex:none;margin-top:5px}
+#send .who.listening i{background:var(--keep)}#send .who.away{color:var(--warn)}#send .who.away i{background:var(--warn)}
+#send details{margin-top:10px;font-size:12px;color:var(--t3)}
+#send summary{cursor:pointer}
+#send pre{margin-top:6px;max-height:220px;overflow:auto;background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:8px;font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--t2);white-space:pre-wrap;word-wrap:break-word}
+#send .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:12px;align-items:center}
+#send .acts .hint{margin-right:auto;font-size:11px;color:var(--t3)}
+#send .acts button{padding:6px 11px;border-radius:7px;color:var(--t2)}
+#send .acts button:hover{background:var(--hover);color:var(--t1)}
+#send .acts button.pri{background:var(--accent);color:#fff}
+#send .acts button:disabled{opacity:.45;cursor:default;background:none;color:var(--t3)}
+
 /* comments panel */
 #panel{position:fixed;top:48px;right:0;bottom:0;width:340px;z-index:15;background:var(--panel);border-left:1px solid var(--line);display:none;flex-direction:column}
 #panel.on{display:flex}
@@ -174,7 +205,7 @@ body.commenting #vp{cursor:crosshair}
 #toast{position:fixed;left:18px;bottom:18px;z-index:35;background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:9px 13px;color:var(--t1);box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;max-width:calc(100vw - 36px)}
 #toast.on{opacity:1;transform:none}
 .fatal{max-width:640px;margin:80px auto;padding:20px 24px;border:1px solid var(--drop);border-radius:12px;background:var(--panel);line-height:1.5;white-space:pre-wrap}
-@media (max-width:700px){.bar .ttl span,.st span,.tb .lbl2{display:none}#panel{width:100%}}
+@media (max-width:700px){.bar .ttl span,.st span,.tb .lbl2,.ag span{display:none}#panel{width:100%}}
 </style>
 </head>
 <body>
@@ -185,10 +216,13 @@ body.commenting #vp{cursor:crosshair}
   <button class="tb" id="bPanel" title="Comments panel (Shift+C)"><span class="lbl2">Comments</span><span class="n" id="cnt">0</span></button>
   <button class="tb zoom" id="z" title="Fit everything (Shift+1)">100%</button>
   <button class="tb" id="bHelp" title="Shortcuts (?)">?</button>
+  <div class="ag" id="ag" title=""><i></i><span></span></div>
+  <button class="tb send" id="bSend" title="Send your comments and verdicts to your coding agent">Send to agent</button>
 </div>
 <div id="vp"><div id="world"></div></div>
 <div id="ctx"></div>
 <div id="pop"></div>
+<div id="send"></div>
 <aside id="panel"></aside>
 <div id="help"></div>
 <div id="toast"></div>
@@ -231,7 +265,7 @@ const GROUPS=CFG.groups.map((g,gi)=>{
 const THUMBS=(CFG.thumbs??'.shots').replace(/\/$/,'');
 
 /* ---------------- feedback state + storage ---------------- */
-let FB={frames:{},duplicates:[],comments:[]};
+let FB={frames:{},duplicates:[],comments:[],lastSent:null,replySeen:0};
 let mode='local',dirty=false,saveT=null;
 const FEED=new URL('__feedback',location.href).href;
 const KEY='screen-canvas:'+location.pathname;
@@ -241,6 +275,7 @@ function ingest(d){
   for(const[id,v]of Object.entries(d.frames||{})){const o={};if(v.verdict)o.verdict=v.verdict;if(v.size)o.size={w:+v.size.w,h:+v.size.h};if(Object.keys(o).length)FB.frames[id]=o}
   FB.duplicates=Array.isArray(d.duplicates)?d.duplicates.filter(x=>x&&x.id&&x.of):[];
   FB.comments=Array.isArray(d.comments)?d.comments.filter(x=>x&&x.id&&x.frame):[];
+  FB.lastSent=d.lastSent||null;FB.replySeen=+d.replySeen||0;
 }
 async function load(){
   let local=null;
@@ -259,7 +294,7 @@ async function load(){
 function serialize(){
   const frames={};
   for(const[id,v]of Object.entries(FB.frames)){const r=BY.get(id);frames[id]=Object.assign(r?{name:r.f.name,row:r.f.g.title}:{},v)}
-  return{version:1,canvas:CFG.title||'',updated:new Date().toISOString(),frames,duplicates:FB.duplicates,comments:FB.comments};
+  return{version:1,canvas:CFG.title||'',updated:new Date().toISOString(),frames,duplicates:FB.duplicates,comments:FB.comments,lastSent:FB.lastSent,replySeen:FB.replySeen};
 }
 function save(){dirty=true;status('saving');clearTimeout(saveT);saveT=setTimeout(flush,350)}
 async function flush(keepalive){
@@ -350,7 +385,7 @@ function decorate(id){
 const decorateAll=()=>{for(const id of BY.keys())decorate(id)};
 
 /* ---------------- level of detail: thumbnails far away, live frames up close ---------------- */
-let lodQ=false;const queue=[];let pumping=false;
+let lodQ=false;const queue=[];let pumping=false,thumbsStale=false;
 function sched(){if(lodQ)return;lodQ=true;requestAnimationFrame(()=>{lodQ=false;lod()})}
 function lod(){
   const vw=vp.clientWidth,vh=vp.clientHeight;
@@ -359,7 +394,7 @@ function lod(){
     const sx=tx+r.x*s,sy=ty+r.y*s,sw=r.w*s,sh=r.h*s;
     const within=m=>sx+sw>-vw*m&&sx<vw*(1+m)&&sy+sh>-vh*m&&sy<vh*(1+m);
     const vis=within(.15),near=within(1);
-    const thumbOk=e.thumb==='ok'&&e.img.naturalHeight>0&&Math.abs(e.img.naturalWidth/e.img.naturalHeight-r.w/r.h)<.02;
+    const thumbOk=!thumbsStale&&e.thumb==='ok'&&e.img.naturalHeight>0&&Math.abs(e.img.naturalWidth/e.img.naturalHeight-r.w/r.h)<.02;
     e.root.classList.toggle('thumb-on',thumbOk);
     let want;
     if(id===live||id===sel)want=true;
@@ -508,6 +543,7 @@ let down=null,lastClick={id:null,t:0},space=false;
 vp.addEventListener('pointerdown',e=>{
   if(e.button!==0&&e.button!==1)return;
   if(e.target.closest('.pin,a'))return;
+  if(sendOpen)toggleSend(false);
   if(e.button===1)e.preventDefault();
   down={x:e.clientX,y:e.clientY,tx,ty,moved:false,pan:space||e.button===1,frame:e.target.closest('.frame')?.dataset.id||null,head:e.target.closest('.group')};
   vp.setPointerCapture(e.pointerId);
@@ -546,7 +582,21 @@ function startComment(id,cx,cy){
   if(draft)closePop();
   const b=e.body.getBoundingClientRect();
   draft={frame:id,x:Math.round((cx-b.left)/s),y:Math.round((cy-b.top)/s),fw:r.w,fh:r.h};
+  const tg=targetAt(e,draft.x,draft.y);if(tg)draft.target=tg;
   decorate(id);popOpen=true;popC=null;renderPop();
+}
+// Describe the element under a comment pin, so the agent knows what it points at. Needs a loaded, same-origin frame.
+function targetAt(e,x,y){
+  try{
+    if(!e.iframe||!e.root.classList.contains('loaded'))return null;
+    const doc=e.iframe.contentDocument;let el=doc&&doc.elementFromPoint(x,y);if(!el||el===doc.body||el===doc.documentElement)return null;
+    const words=n=>(n.innerText||n.getAttribute('aria-label')||n.getAttribute('alt')||n.getAttribute('placeholder')||'').replace(/\s+/g,' ').trim();
+    let n=el;while(n&&n!==doc.body&&!words(n))n=n.parentElement;
+    if(n&&n!==doc.body){const w=words(n);if(w.length>90){n=el}}else n=el;
+    const tag=n.tagName.toLowerCase();const cls=typeof n.className==='string'?n.className.trim().split(/\s+/).filter(Boolean)[0]:'';
+    let w=words(n);if(w.length>80)w=w.slice(0,77)+'…';
+    return `${tag}${n.id?'#'+n.id:cls?'.'+cls:''}${w?` "${w}"`:''}`;
+  }catch(_){return null}
 }
 const nextNum=()=>FB.comments.reduce((m,c)=>Math.max(m,c.n||0),0)+1;
 function postDraft(text){
@@ -643,6 +693,164 @@ $('#panel').addEventListener('click',e=>{
 });
 $('#panel').addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]')){showResolved=e.target.checked;decorateAll();renderPanel()}});
 
+/* ---------------- send to agent ---------------- */
+let sendOpen=false,agent=null;   // agent: last /__status reply
+const isNew=c=>!FB.lastSent||(c.edited||c.created)>FB.lastSent;
+function changesOf(){
+  const open=FB.comments.filter(c=>!c.resolved);
+  const verdicts=Object.entries(FB.frames).filter(([,v])=>v.verdict);
+  const sizes=Object.entries(FB.frames).filter(([,v])=>v.size);
+  return{open,fresh:open.filter(isNew),verdicts,sizes,dups:FB.duplicates};
+}
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function frameLine(id){
+  const r=BY.get(id);if(!r)return`\`${id}\` (no longer on the canvas)`;
+  const f=r.f,sz=sizeOf(f);return`${f.name} (\`${id}\`, ${sz.w}×${sz.h}, src \`${f.src}\`)`;
+}
+function buildPrompt(note){
+  const x=changesOf(),L=[];
+  L.push(`# Design feedback: ${CFG.title||'screen canvas'}`,'');
+  L.push(`Sent from the screen canvas at ${location.href.split('#')[0]}`);
+  L.push(`${plural(x.open.length,'open comment')} (${x.fresh.length} new since the last send), ${plural(x.verdicts.length,'verdict')}.`);
+  if(note&&note.trim())L.push('','## Note from the user','',note.trim());
+  if(x.open.length){
+    L.push('','## Comments','','Positions are in pixels from the top left of the screen, at the size shown.');
+    const by=new Map();
+    for(const c of x.open){const k=c.frame;if(!by.has(k))by.set(k,[]);by.get(k).push(c)}
+    const order=id=>{const r=BY.get(id);return r?r.row.i*1e6+r.x:1e12};
+    [...by.entries()].sort((a,b)=>order(a[0])-order(b[0])).forEach(([id,cs])=>{
+      const r=BY.get(id);L.push('',`### ${r?r.f.g.title:(cs[0].row||'Removed')} › ${frameLine(id)}`);
+      cs.sort((a,b)=>a.n-b.n).forEach(c=>{
+        L.push(`- #${c.n}${isNew(c)?' (new)':''} at ${c.x}, ${c.y}${c.target?` on ${c.target}`:''}:`);
+        c.text.split('\n').forEach(t=>L.push('  > '+t));
+      });
+    });
+  }
+  if(x.verdicts.length){
+    L.push('','## Verdicts');
+    for(const v of['keep','maybe','drop']){const ids=x.verdicts.filter(([,o])=>o.verdict===v).map(([id])=>id);
+      if(ids.length)L.push('',`${v[0].toUpperCase()+v.slice(1)}:`,...ids.map(id=>'- '+frameLine(id)))}
+  }
+  if(x.sizes.length||x.dups.length){
+    L.push('','## Sizes the user tried');
+    x.sizes.forEach(([id,o])=>{const r=BY.get(id);L.push(`- \`${id}\` viewed at ${o.size.w}×${o.size.h}${r?` instead of ${r.f.base.w}×${r.f.base.h}`:''}`)});
+    x.dups.forEach(d=>L.push(`- Copy of \`${d.of}\` at ${d.label?d.label+' ':''}${d.w}×${d.h}`));
+  }
+  return L.join('\n');
+}
+function renderSend(){
+  const S=$('#send');if(!sendOpen){S.classList.remove('on');return}
+  const keep=S.querySelector('textarea')?.value||'';
+  const x=changesOf(),server=mode==='server',empty=!x.open.length&&!x.verdicts.length&&!x.sizes.length&&!x.dups.length;
+  const cnt=k=>x.verdicts.filter(([,o])=>o.verdict===k).length;
+  const bits=[x.open.length?`${plural(x.open.length,'open comment')}${x.fresh.length&&x.fresh.length<x.open.length?` (${x.fresh.length} new)`:''}`:'No open comments'];
+  if(x.verdicts.length)bits.push(`keep ${cnt('keep')} · maybe ${cnt('maybe')} · drop ${cnt('drop')}`);
+  if(x.sizes.length+x.dups.length)bits.push(plural(x.sizes.length+x.dups.length,'size change'));
+  const L=!!agent?.listening;
+  const who=!server?['away','Not connected. Run scripts/serve.py to send straight to your agent. Until then, copy this and paste it into your agent\'s chat.']
+    :L?['listening','Your agent is listening and will start as soon as you send.']
+    :['away','No agent is listening right now. Sent feedback waits until your agent runs serve.py wait, or copy it into your agent\'s chat.'];
+  S.innerHTML=`<h3>Send to your agent</h3><div class="what">${esc(bits.join(' · '))}</div>
+<textarea placeholder="Anything else to tell your agent? (optional)"></textarea>
+<div class="who ${who[0]}"><i></i><span>${esc(who[1])}</span></div>
+<details><summary>Show what gets sent</summary><pre></pre></details>
+<div class="acts"><span class="hint">${server?`${MOD}↵ send`:''}</span><button data-a="copy">Copy as prompt</button>${server?`<button class="pri" data-a="send" ${empty?'disabled':''}>Send</button>`:''}</div>`;
+  const ta=S.querySelector('textarea');ta.value=keep;
+  S.querySelector('pre').textContent=buildPrompt(keep);
+  S.classList.add('on');
+}
+function toggleSend(on){
+  sendOpen=on??!sendOpen;
+  if(sendOpen){if(popOpen)closePop();if(commenting)setCommenting(false);renderSend();$('#send textarea').focus()}else renderSend();
+}
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch(_){}
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok;
+}
+function markSent(){FB.lastSent=new Date().toISOString();save()}
+$('#send').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  const note=$('#send textarea').value,txt=buildPrompt(note);
+  if(a==='copy'){
+    if(await copyText(txt)){markSent();toggleSend(false);toast('Copied. Paste it into your agent\'s chat.')}else toast('Could not copy. Open "Show what gets sent" and copy it from there.');
+  }else if(a==='send'){
+    const b=e.target.closest('button');b.disabled=true;b.textContent='Sending…';
+    try{
+      await flush();
+      const r=await fetch(new URL('__send',location.href),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})});
+      if(!r.ok)throw new Error(r.status);const d=await r.json();
+      markSent();toggleSend(false);
+      toast(d.listening?'Sent. Your agent is on it.':'Sent. It waits until your agent runs serve.py wait.');poll();
+    }catch(_){b.disabled=false;b.textContent='Send';toast('Could not send. Is serve.py still running? You can copy it instead.')}
+  }
+});
+$('#send').addEventListener('input',e=>{if(e.target.matches('textarea'))$('#send pre').textContent=buildPrompt(e.target.value)});
+$('#send').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();toggleSend(false)}
+  else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();($('#send [data-a=send]:not(:disabled)')||$('#send [data-a=copy]')).click()}
+});
+
+/* ---------------- agent status and live reload (only under serve.py) ---------------- */
+let seen=null,polling=false;
+const PAGE=location.pathname.split('/').pop()||'canvas.html';
+async function poll(){
+  if(mode!=='server'||polling)return;polling=true;
+  try{
+    const r=await fetch(new URL(`__status?page=${encodeURIComponent(PAGE)}&thumbs=${encodeURIComponent(THUMBS)}`,location.href),{cache:'no-store'});
+    if(!r.ok)throw 0;agent=await r.json();
+  }catch(_){agent=null}
+  polling=false;
+  if(agent){
+    if(seen){
+      if(agent.page>seen.page+.001){saveView();location.reload();return}
+      if(agent.changed>seen.changed+.001)reloadFrames();
+      if(agent.shots>seen.shots+.001)reloadThumbs();
+    }
+    seen={page:agent.page,changed:agent.changed,shots:agent.shots};
+    const stale=agent.shots>0&&agent.changed>agent.shots+2;
+    if(stale!==thumbsStale){thumbsStale=stale;sched()}
+    const rp=agent.reply;
+    if(rp&&rp.at>FB.replySeen){
+      FB.replySeen=rp.at;let n=0;
+      (rp.resolve||[]).forEach(k=>{const c=FB.comments.find(c=>c.n===k);if(c&&!c.resolved){c.resolved=true;c.resolvedBy='agent';n++}});
+      if(n){decorateAll();renderPanel();updateCount()}
+      save();if(rp.text)toast('Your agent: '+rp.text+(n?` (resolved ${plural(n,'comment')})`:''),9000);
+    }
+  }
+  renderAgent();if(sendOpen)updateWho();
+}
+function updateWho(){
+  const w=$('#send .who');if(!w||mode!=='server')return;const L=!!agent?.listening;
+  w.className='who '+(L?'listening':'away');
+  w.querySelector('span').textContent=L?'Your agent is listening and will start as soon as you send.':'No agent is listening right now. Sent feedback waits until your agent runs serve.py wait, or copy it into your agent\'s chat.';
+}
+function renderAgent(){
+  const el=$('#ag');if(mode!=='server'||!agent){el.className='ag';return}
+  const a=agent,rp=a.reply,now=Date.now()/1000;
+  let k='',t='',tip='';
+  if(a.sent>a.delivered){k='queued'+(a.listening?'':' away');t=a.listening?'Sent, agent picking it up':'Sent, waiting for your agent';tip='Your agent gets it when it runs serve.py wait.'}
+  else if(a.listening){k='listening';t='Agent listening';tip='Your agent is waiting. Press Send to agent when your feedback is ready.'}
+  else if(a.delivered&&(!rp||rp.n<a.delivered)&&now-a.deliveredAt<3600){k='working';t='Agent working on it…';tip='Changed screens reload by themselves.'}
+  else if(rp&&rp.text&&now-rp.at<3600){k='replied';t='Agent: '+rp.text;tip=rp.text}
+  else{k='';t='No agent listening';tip='Ask your agent to run serve.py wait, or use Copy as prompt.'}
+  el.className='ag on '+k;el.querySelector('span').textContent=t;el.title=tip;
+}
+function reloadFrames(){
+  let n=0;
+  for(const[,e]of EL){if(!e.iframe)continue;n++;
+    e.root.classList.remove('loaded');
+    try{e.iframe.contentWindow.location.reload()}catch(_){const s=e.iframe.src;e.iframe.src='about:blank';e.iframe.src=s}}
+  if(n)toast(`Updated ${plural(n,'screen')}`);
+}
+function reloadThumbs(){for(const[id,e]of EL){e.thumb='unknown';e.img.src=`${THUMBS}/${encodeURIComponent(id)}.png?t=${Date.now()}`}}
+const VKEY='screen-canvas:view:'+location.pathname;
+function saveView(){try{sessionStorage.setItem(VKEY,JSON.stringify({s,tx,ty,sel,panelOpen}))}catch(_){}}
+function restoreView(){
+  try{const v=JSON.parse(sessionStorage.getItem(VKEY)||'null');sessionStorage.removeItem(VKEY);if(!v)return false;
+    s=v.s;tx=v.tx;ty=v.ty;apply();if(v.sel&&BY.has(v.sel))select(v.sel);if(v.panelOpen)togglePanel(true);return true}catch(_){return false}
+}
+
 /* ---------------- keyboard ---------------- */
 function moveSel(dx,dy){
   const rows=ROWS.filter(r=>r.frames.length);if(!rows.length)return;
@@ -655,6 +863,7 @@ function moveSel(dx,dy){
 addEventListener('keydown',e=>{
   if(e.target instanceof Element&&e.target.closest('input,textarea'))return;
   if(helpOpen){e.preventDefault();showHelp(false);return}
+  if(sendOpen&&e.key==='Escape'){e.preventDefault();toggleSend(false);return}
   if(e.code==='Space'){e.preventDefault();if(!space){space=true;vp.classList.add('space')}return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key,c=e.code;let hit=true;
@@ -689,7 +898,7 @@ addEventListener('blur',()=>{space=false;vp.classList.remove('space')});
 
 /* ---------------- help, toast, buttons ---------------- */
 let helpOpen=false,toastT;
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||2600)}
 function showHelp(on){
   helpOpen=on;const h=$('#help');h.classList.toggle('on',on);if(!on)return;
   const K=x=>x.split(' ').map(y=>`<kbd>${y}</kbd>`).join(' ');
@@ -706,21 +915,25 @@ function showHelp(on){
 <dt>${K('F')} · ${K('⇧ 1')}</dt><dd>Fit everything</dd>
 <dt>${K('⇧ 2')}</dt><dd>Zoom to the selected screen</dd>
 <dt>${K('Space')} + drag</dt><dd>Pan, even over a screen in use</dd>
-</dl><p class="foot">${mode==='server'?'Feedback is saved to feedback.json next to this canvas.':'Feedback is only kept in this browser. Run scripts/serve.py to save it next to the round as feedback.json.'} Press any key to close.</p></div>`;
+<dt>Send to agent</dt><dd>Hand your comments and verdicts to your coding agent</dd>
+</dl><p class="foot">${mode==='server'?'Feedback is saved to feedback.json next to this canvas. Changed screens reload by themselves.':'Feedback is only kept in this browser. Run scripts/serve.py to save it next to the round as feedback.json and send it straight to your agent.'} Press any key to close.</p></div>`;
 }
 $('#help').addEventListener('click',()=>showHelp(false));
 $('#bHelp').onclick=()=>showHelp(true);
 $('#bComment').onclick=()=>setCommenting(!commenting);
 $('#bPanel').onclick=()=>togglePanel();
+$('#bSend').onclick=()=>toggleSend();
+$('#ag').onclick=()=>toggleSend(true);
 zl.onclick=fitAll;
 
 /* ---------------- start ---------------- */
 $('#ttl').textContent=CFG.title||'Screen canvas';$('#nt').textContent=CFG.note||'';document.title=CFG.title||'Screen canvas';
 (async()=>{
-  await load();layout();fitAll();
+  await load();layout();if(!restoreView())fitAll();
   status(mode==='server'?'saved':'local');if(dirty)save();
+  if(mode==='server'){poll();setInterval(()=>{if(!document.hidden)poll()},2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
   try{if(!localStorage.getItem('screen-canvas:seen-help')){localStorage.setItem('screen-canvas:seen-help','1');showHelp(true)}}catch(_){}
-  window.__canvas={get state(){return{s,tx,ty,sel,live,commenting,mode,frames:[...BY.keys()],loaded:[...EL].filter(([,e])=>e.iframe).map(([id])=>id)}},FB:()=>FB};
+  window.__canvas={prompt:n=>buildPrompt(n||''),get agent(){return agent},get state(){return{s,tx,ty,sel,live,commenting,mode,thumbsStale,frames:[...BY.keys()],loaded:[...EL].filter(([,e])=>e.iframe).map(([id])=>id)}},FB:()=>FB};
 })();
 })();
 </script>
