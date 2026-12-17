@@ -113,6 +113,7 @@ Everything runs on your machine. The server only listens on `127.0.0.1` and refu
 
 This is early. The canvas and the feedback loop work. Next up:
 
+- Canvas themes: a few background presets plus your own colour, to suit the UI you're designing
 - One-step installs from plugin marketplaces and skill catalogues
 - A cross-platform screenshot script for the agent's self-check (today's `shoot.sh` is macOS-first)
 - A starter template for new rounds
