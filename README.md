@@ -1,21 +1,50 @@
 # screen-canvas
 
-A free, local stand-in for a Figma canvas, packaged as an [Agent Skill](https://agentskills.io) for coding agents.
+**A free, local, Figma-style canvas for reviewing UI designs your coding agent makes.**
 
-Your agent designs app screens as HTML mockups. Every iteration of every screen sits side by side on one pannable, zoomable canvas: rows are screens, columns are iterations. You look at them all at once and leave feedback right on the frames.
+Your agent designs app screens as HTML. Every iteration of every screen sits side by side on one canvas you can pan and zoom: rows are screens, columns are iterations. You comment right on the designs, mark what to keep, and send it all back to your agent in one click.
 
-It works with any agent that supports skills, such as Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and OpenCode. The canvas itself is a single HTML file that opens in any browser.
+It's an [Agent Skill](https://agentskills.io), so it works with any coding agent that supports skills: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others. No account, no subscription, nothing leaves your machine.
 
-> **Status: early, work in progress.** The canvas works. The helper scripts, the starter template and the rewritten instructions are still being built.
+![Every screen and every iteration on one canvas](docs/demo/overview.gif)
 
-## What the canvas does
+▶ **[Watch the full 70-second demo](docs/demo/demo.mp4)**
 
-- Pan with the scroll wheel or by dragging. Zoom with ⌘/Ctrl + scroll.
-- Frames are locked until you double-click one, like in Figma, so you never click into a screen by accident.
-- Select a frame to change its size (phone, tablet, desktop or custom) or duplicate it at another size.
-- Mark frames keep, maybe or drop (K / M / D).
-- Press C to pin comments on a frame. Shift+C opens the list of comments.
-- Press ? for every shortcut.
+## Why
+
+Design tools charge per seat and per file. If all you do is look at what your agent made, compare versions and say what to change, you don't need one. You need a big canvas, a way to leave notes, and a way to get those notes to the agent. That's this.
+
+## What it does
+
+### See every iteration at once
+
+Each row is a screen and each column is an iteration, so you compare versions side by side instead of flipping between tabs. Scroll to pan, ⌘/Ctrl + scroll to zoom. It stays smooth with dozens of screens: ones far off screen are unloaded until you come back to them.
+
+### Screens stay still until you double-click
+
+Scrolling and dragging over a screen moves the canvas, not the screen, so you never get stuck inside one. Click to select a screen. Double-click to use it like the real thing. Esc takes you back.
+
+![Double-click a screen to use it](docs/demo/use-a-screen.gif)
+
+### Try any size
+
+Select a screen to see it at phone, tablet or desktop size, or any custom size. Or duplicate it at another size to compare both.
+
+![Phone, tablet and desktop sizes](docs/demo/sizes.gif)
+
+### Feedback goes straight to your agent
+
+Press C and click anywhere on a screen to leave a comment. Mark screens keep, maybe or drop. Then press **Send to agent**:
+
+- Your agent gets every open comment, with the screen, the spot, and the element you pointed at (like `button "Export CSV"`), plus your verdicts.
+- It makes the changes, and the screens on the canvas reload by themselves.
+- It replies on the canvas and marks the comments it dealt with as resolved.
+
+If your agent isn't listening at that moment, the feedback waits for it. Or press **Copy as prompt** and paste it into any chat.
+
+![Comment, send, and watch the agent make the change](docs/demo/feedback.gif)
+
+Everything is also saved to `feedback.json` in the round's folder, so the next round can start from it.
 
 ## Install
 
@@ -37,8 +66,59 @@ git clone https://github.com/Aditya1001001/screen-canvas ~/.claude/skills/screen
 
 If your agent reads skills from somewhere else, put the folder there. All it needs is `SKILL.md` and the files next to it.
 
-Then ask your agent to explore or redesign some screens. The skill picks it up from there.
+**Needs:** Python 3.8 or later (standard library only) and a modern browser.
+
+## Use it
+
+Ask your agent for design work, for example:
+
+> Design three versions of our settings page, from sparse to dense, and put them on a screen canvas.
+
+The skill takes it from there. It maps the screens, builds the iterations as HTML, lays them out on a canvas, starts a small local server, and waits for your feedback.
+
+### Try the demo without an agent
+
+```sh
+python3 scripts/serve.py examples/demo --open
+```
+
+This opens the made-up "Orbitly" round from the video. Leave a few comments and press **Send to agent**. Then play the agent in another terminal:
+
+```sh
+python3 scripts/serve.py wait examples/demo
+```
+
+## Shortcuts
+
+| Key | Does |
+|---|---|
+| Scroll · drag | Pan, even over a screen |
+| ⌘/Ctrl + scroll · pinch | Zoom |
+| Click | Select a screen: size, duplicate, keep / maybe / drop |
+| Double-click · ↵ | Use the screen. Esc to stop |
+| C | Comment mode |
+| Shift + C | All comments and verdicts |
+| K · M · D | Keep, maybe, drop |
+| ← → ↑ ↓ | Move between screens |
+| 1–9 | Fit a row |
+| F · Shift + 1 | Fit everything |
+| Shift + 2 | Zoom to the selected screen |
+| ? | All shortcuts |
+
+## Privacy
+
+Everything runs on your machine. The server only listens on `127.0.0.1` and refuses writes from other websites. Comments and verdicts are saved in a file next to your designs. Nothing is uploaded anywhere.
+
+## Status and roadmap
+
+This is early. The canvas and the feedback loop work. Next up:
+
+- One-step installs from plugin marketplaces and skill catalogues
+- A cross-platform screenshot script for the agent's self-check (today's `shoot.sh` is macOS-first)
+- A starter template for new rounds
+
+Feedback and ideas are welcome: [open an issue](https://github.com/Aditya1001001/screen-canvas/issues).
 
 ## License
 
-MIT
+[MIT](LICENSE)
