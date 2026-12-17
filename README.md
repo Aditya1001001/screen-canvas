@@ -6,7 +6,7 @@ Your agent designs app screens as HTML. Every iteration of every screen sits sid
 
 It's an [Agent Skill](https://agentskills.io), so it works with any coding agent that supports skills: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others. No account, no subscription, nothing leaves your machine.
 
-▶ **[Watch the launch video](docs/demo/launch.mp4)** (60 seconds) · or the [plain walkthrough](docs/demo/demo.mp4) (72 seconds)
+▶ **[Watch the launch video](https://github.com/Aditya1001001/screen-canvas/blob/media/launch.mp4)** (60 seconds) · or the [plain walkthrough](https://github.com/Aditya1001001/screen-canvas/blob/media/demo.mp4) (72 seconds)
 
 ## Why
 
@@ -18,25 +18,25 @@ Design tools charge per seat and per file. If all you do is look at what your ag
 
 Each row is a screen and each column is an iteration, so you compare versions side by side instead of flipping between tabs. Scroll to pan, ⌘/Ctrl + scroll to zoom. It stays smooth with dozens of screens: ones far off screen are unloaded until you come back to them.
 
-![Every screen and every iteration on one canvas](docs/demo/overview.gif)
+![Every screen and every iteration on one canvas](https://raw.githubusercontent.com/Aditya1001001/screen-canvas/media/overview.gif)
 
 ### Screens stay still until you double-click
 
 Scrolling and dragging over a screen moves the canvas, not the screen, so you never get stuck inside one. Click to select a screen. Double-click to use it like the real thing. Esc takes you back.
 
-![Double-click a screen to use it](docs/demo/use-a-screen.gif)
+![Double-click a screen to use it](https://raw.githubusercontent.com/Aditya1001001/screen-canvas/media/use-a-screen.gif)
 
 ### Try any size
 
 Select a screen to see it at phone, tablet or desktop size, or any custom size. Or duplicate it at another size to compare both.
 
-![Phone, tablet and desktop sizes](docs/demo/sizes.gif)
+![Phone, tablet and desktop sizes](https://raw.githubusercontent.com/Aditya1001001/screen-canvas/media/sizes.gif)
 
 ### Pick a canvas colour
 
 Light designs stand out on a dark canvas, and dark designs on a light one. Switch between Dark, Light (Figma's default), Black and Paper, or pick any colour. Your choice is remembered for each canvas, and an agent can set one for a round.
 
-![Canvas colour presets](docs/demo/themes.gif)
+![Canvas colour presets](https://raw.githubusercontent.com/Aditya1001001/screen-canvas/media/themes.gif)
 
 ### Feedback goes straight to your agent
 
@@ -48,19 +48,39 @@ Press C and click anywhere on a screen to leave a comment. Mark screens keep, ma
 
 If your agent isn't listening at that moment, the feedback waits for it. Or press **Copy as prompt** and paste it into any chat.
 
-![Comment, send, and watch the agent make the change](docs/demo/feedback.gif)
+![Comment, send, and watch the agent make the change](https://raw.githubusercontent.com/Aditya1001001/screen-canvas/media/feedback.gif)
 
 Everything is also saved to `feedback.json` in the round's folder, so the next round can start from it.
 
 ## Install
 
-With the [skills CLI](https://github.com/vercel-labs/skills), which asks which of your agents to install it for:
+**Any agent.** One command with the [skills CLI](https://github.com/vercel-labs/skills). It asks which of your agents to install it for:
 
 ```sh
 npx skills add Aditya1001001/screen-canvas -g
 ```
 
-Or clone it into your agent's skills folder yourself:
+**Claude Code.** Install it as a plugin, from inside Claude Code:
+
+```
+/plugin install screen-canvas --marketplace Aditya1001001/screen-canvas
+```
+
+On older versions, run `/plugin marketplace add Aditya1001001/screen-canvas` and then `/plugin install screen-canvas@screen-canvas`.
+
+**Gemini CLI.**
+
+```sh
+gemini skills install https://github.com/Aditya1001001/screen-canvas.git
+```
+
+**GitHub Copilot**, with GitHub CLI 2.90 or later:
+
+```sh
+gh skill install Aditya1001001/screen-canvas
+```
+
+**Or by hand.** Clone it into your agent's skills folder:
 
 ```sh
 # Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others that read ~/.agents/skills
@@ -72,7 +92,7 @@ git clone https://github.com/Aditya1001001/screen-canvas ~/.claude/skills/screen
 
 If your agent reads skills from somewhere else, put the folder there. All it needs is `SKILL.md` and the files next to it.
 
-**Needs:** Python 3.8 or later (standard library only) and a modern browser.
+**Needs:** Python 3.8 or later (standard library only) and a modern browser. Nothing else to install.
 
 ## Use it
 
@@ -119,7 +139,6 @@ Everything runs on your machine. The server only listens on `127.0.0.1` and refu
 
 This is early. The canvas and the feedback loop work. Next up:
 
-- One-step installs from plugin marketplaces and skill catalogues
 - A cross-platform screenshot script for the agent's self-check (today's `shoot.sh` is macOS-first)
 - A starter template for new rounds
 

@@ -1,0 +1,13 @@
+{
+  "name": "screen-canvas",
+  "description": "screen-canvas: a free, local, Figma-style canvas for reviewing UI designs your coding agent makes.",
+  "owner": { "name": "Aditya", "url": "https://github.com/Aditya1001001" },
+  "plugins": [
+    {
+      "name": "screen-canvas",
+      "source": "./",
+      "description": "A free, local, Figma-style canvas for reviewing UI designs your coding agent makes.",
+      "category": "design"
+    }
+  ]
+}

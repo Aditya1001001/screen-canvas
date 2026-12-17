@@ -1,0 +1,24 @@
+{
+  "name": "screen-canvas",
+  "version": "0.1.0",
+  "description": "A free, local, Figma-style canvas for reviewing UI designs your coding agent makes. Every iteration side by side, comments on the designs, and one click to send feedback to your agent.",
+  "author": {
+    "name": "Aditya",
+    "url": "https://github.com/Aditya1001001"
+  },
+  "homepage": "https://github.com/Aditya1001001/screen-canvas",
+  "repository": "https://github.com/Aditya1001001/screen-canvas",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "ui",
+    "canvas",
+    "mockups",
+    "figma",
+    "feedback",
+    "skill"
+  ],
+  "skills": [
+    "."
+  ]
+}
