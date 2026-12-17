@@ -248,7 +248,7 @@ function toSize(x,fb){
   if(x&&typeof x==='object'&&(x.w||x.h))return{w:+x.w||fb.w,h:+x.h||fb.h};
   return fb;
 }
-const sizeFrom=(o,fb)=>o.size?toSize(o.size,fb):(o.w||o.h)?toSize({w:o.w,h:o.h},fb):fb;
+const sizeFrom=(o,fb)=>(o.size||o.frame)?toSize(o.size||o.frame,fb):(o.w||o.h)?toSize({w:o.w,h:o.h},fb):fb;   // "size" and "frame" both work
 const DEF=toSize(CFG.frame,PRESETS.desktop);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'frame';
 function autoId(src){const m=/[?&]v=([^&#]+)[^#]*#([\w-]+)/.exec(src||'');return m?`${m[2]}-v${m[1]}`:slug(src)}
@@ -933,7 +933,7 @@ $('#ttl').textContent=CFG.title||'Screen canvas';$('#nt').textContent=CFG.note||
   status(mode==='server'?'saved':'local');if(dirty)save();
   if(mode==='server'){poll();setInterval(()=>{if(!document.hidden)poll()},2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
   try{if(!localStorage.getItem('screen-canvas:seen-help')){localStorage.setItem('screen-canvas:seen-help','1');showHelp(true)}}catch(_){}
-  window.__canvas={prompt:n=>buildPrompt(n||''),get agent(){return agent},get state(){return{s,tx,ty,sel,live,commenting,mode,thumbsStale,frames:[...BY.keys()],loaded:[...EL].filter(([,e])=>e.iframe).map(([id])=>id)}},FB:()=>FB};
+  window.__canvas={prompt:n=>buildPrompt(n||''),zoomTo:(ns,x,y)=>setZoom(ns,x,y),get agent(){return agent},get state(){return{s,tx,ty,sel,live,commenting,mode,thumbsStale,frames:[...BY.keys()],loaded:[...EL].filter(([,e])=>e.iframe).map(([id])=>id)}},FB:()=>FB};
 })();
 })();
 </script>

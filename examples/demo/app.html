@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbitly · demo round</title>
+<!--
+  Demo round for screen-canvas. Orbitly is a made-up standup app for small teams; every name and number is sample data.
+  Route: app.html?frame=1&v=N#screen   (frame=1 hides everything outside the product window)
+-->
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e5e7eb;--t1:#111827;--t2:#4b5563;--t3:#9ca3af;--acc:#5b5bf6;--acc2:#eef0ff;--ok:#16a34a;--okbg:#e8f7ee;--warn:#d97706;--warnbg:#fff4e0;--bad:#dc2626;--badbg:#fdecec}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t1);background:var(--bg);-webkit-font-smoothing:antialiased}
+.o-app{display:flex;min-height:100vh}
+.o-side{width:232px;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;flex:none}
+.o-logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;padding:0 8px 18px}
+.o-logo i{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#7c7cff,#5b5bf6 55%,#3b82f6);display:inline-block}
+.o-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--t2);font-weight:500}
+.o-nav.on{background:var(--acc2);color:var(--acc)}
+.o-nav b{margin-left:auto;font-size:11px;background:var(--acc);color:#fff;border-radius:9px;padding:0 7px}
+.o-main{flex:1;padding:28px 36px;min-width:0}
+.o-top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.o-top h1{font-size:24px;letter-spacing:-.02em}
+.o-top .sub{color:var(--t3);font-size:13px}
+.o-top .sp{flex:1}
+.o-btn{font:inherit;font-weight:600;border:0;border-radius:9px;padding:9px 15px;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.o-btn.ghost{background:#fff;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+.o-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.o-card h3{font-size:13px;color:var(--t2);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.o-grid{display:grid;gap:16px}
+.o-big{font-size:34px;font-weight:700;letter-spacing:-.03em}
+.o-pill{font-size:11.5px;font-weight:600;border-radius:20px;padding:2px 9px;display:inline-block}
+.o-pill.ok{background:var(--okbg);color:var(--ok)}.o-pill.warn{background:var(--warnbg);color:var(--warn)}.o-pill.bad{background:var(--badbg);color:var(--bad)}
+.o-av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex:none}
+.o-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.o-row:first-of-type{border-top:0}
+.o-row .t{flex:1;min-width:0}
+.o-row .t b{font-weight:600}
+.o-row .t p{color:var(--t2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-muted{color:var(--t3);font-size:12.5px}
+.o-sample{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--t3);border:1px solid var(--line);border-radius:4px;padding:0 4px;vertical-align:middle;margin-left:6px}
+.o-bars{display:flex;align-items:flex-end;gap:6px;height:84px}
+.o-bars i{flex:1;background:var(--acc2);border-radius:4px 4px 0 0}
+.o-bars i.on{background:var(--acc)}
+.o-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;background:#fff;color:var(--t1);min-height:44px}
+.o-label{font-size:12.5px;font-weight:600;color:var(--t2);margin:14px 0 6px;display:block}
+.o-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:12.5px;color:var(--t2);background:#fff}
+/* phone */
+.o-ph{min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+.o-ph header{padding:54px 20px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.o-ph header h1{font-size:26px;letter-spacing:-.02em}
+.o-ph main{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.o-tabs{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:10px 0 28px;color:var(--t3);font-size:11px;font-weight:600}
+.o-tabs span.on{color:var(--acc)}
+.o-seg{display:flex;background:#eceef2;border-radius:10px;padding:3px;margin-top:12px}
+.o-seg span{flex:1;text-align:center;padding:6px;border-radius:8px;font-size:13px;font-weight:600;color:var(--t2)}
+.o-seg span.on{background:#fff;color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<script>
+(()=>{
+const q=new URLSearchParams(location.search),v=q.get('v')||'1',screen=(location.hash||'#today').slice(1);
+const S='<span class="o-sample">SAMPLE</span>';
+const team=[['Maya','#f97316','Shipped the billing page fix','Reviewing onboarding copy',''],
+  ['Jon','#0ea5e9','Paired on the import bug','Finishing CSV import','Waiting on API keys from Ops'],
+  ['Priya','#a855f7','Wrote the Q3 roadmap draft','Roadmap review at 2pm',''],
+  ['Leo','#22c55e','Fixed flaky tests','Release notes for v2.4','Design sign-off on new nav'],
+  ['Sam','#ef4444','Customer calls (3)','Summarise call notes','']];
+const av=(n,c)=>`<span class="o-av" style="background:${c}">${n[0]}</span>`;
+const side=on=>`<aside class="o-side"><div class="o-logo"><i></i>Orbitly</div>
+${[['Today',''],['Updates','12'],['Blockers',''],['Team',''],['Settings','']].map(([n,b])=>`<div class="o-nav${n===on?' on':''}">${n}${b?`<b>${b}</b>`:''}</div>`).join('')}</aside>`;
+const desk=(on,body)=>`<div class="o-app">${side(on)}<main class="o-main">${body}</main></div>`;
+const blockers=team.filter(t=>t[4]);
+const bars=[5,7,6,8,4,9,7].map((h,i)=>`<i class="${i===5?'on':''}" style="height:${h*10}%"></i>`).join('');
+
+const V={
+// ---- Today: what does the lead need to act on this morning?
+// v1 sparsest: only blockers and who has not posted.
+today1:()=>desk('Today',`<div class="o-top"><div><h1>Good morning, Alex</h1><div class="sub">Tuesday · 4 of 5 updates in</div></div></div>
+<div class="o-grid" style="grid-template-columns:1fr;max-width:640px">
+<div class="o-card"><h3>Needs you ${S}</h3>${blockers.map(t=>`<div class="o-row">${av(t[0],t[1])}<div class="t"><b>${t[0]}</b><p>${t[4]}</p></div><button class="o-btn ghost">Unblock</button></div>`).join('')}</div>
+<div class="o-card"><h3>Not posted yet</h3><div class="o-row">${av('Sam','#ef4444')}<div class="t"><b>Sam</b><p>Usually posts by 10:00</p></div><button class="o-btn ghost">Nudge</button></div></div></div>`),
+// v2: adds the team feed and an export.
+today2:()=>desk('Today',`<div class="o-top"><div><h1>Good morning, Alex</h1><div class="sub">Tuesday · 4 of 5 updates in</div></div><div class="sp"></div><button class="o-btn ghost">Filter</button><button class="o-btn">Export CSV</button></div>
+<div class="o-grid" style="grid-template-columns:1.25fr 1fr">
+<div class="o-card"><h3>Team updates ${S}</h3>${team.map(t=>`<div class="o-row">${av(t[0],t[1])}<div class="t"><b>${t[0]}</b><p>${t[3]}</p></div>${t[4]?'<span class="o-pill warn">Blocked</span>':'<span class="o-pill ok">On track</span>'}</div>`).join('')}</div>
+<div class="o-grid"><div class="o-card"><h3>Needs you</h3>${blockers.map(t=>`<div class="o-row">${av(t[0],t[1])}<div class="t"><b>${t[0]}</b><p>${t[4]}</p></div></div>`).join('')}</div>
+<div class="o-card"><h3>Posting streak ${S}</h3><div class="o-big">12 days</div><div class="o-muted">Everyone posted before 11:00</div></div></div></div>`),
+// v3 densest: adds trends.
+today3:()=>desk('Today',`<div class="o-top"><div><h1>Today</h1><div class="sub">Tuesday · 4 of 5 updates in</div></div><div class="sp"></div><span class="o-chip">This week ▾</span><button class="o-btn">Export CSV</button></div>
+<div class="o-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+${[['Updates in','4/5','ok','+1 vs. Mon'],['Blockers','2','warn','1 new'],['Avg. post time','9:42','ok','12 min earlier'],['Streak','12 d','ok','Best: 19 d']].map(([a,b,c,d])=>`<div class="o-card"><h3>${a}</h3><div class="o-big">${b}</div><span class="o-pill ${c}">${d}</span></div>`).join('')}</div>
+<div class="o-grid" style="grid-template-columns:1.25fr 1fr">
+<div class="o-card"><h3>Team updates ${S}</h3>${team.map(t=>`<div class="o-row">${av(t[0],t[1])}<div class="t"><b>${t[0]}</b><p>${t[2]} → ${t[3]}</p></div>${t[4]?'<span class="o-pill warn">Blocked</span>':''}</div>`).join('')}</div>
+<div class="o-card"><h3>Updates per day ${S}</h3><div class="o-bars">${bars}</div><div class="o-muted" style="margin-top:10px">Mon – Sun · 5 people</div></div></div>`),
+
+// ---- Post an update: how fast can someone post?
+post1:()=>desk('Updates',`<div class="o-top"><h1>Post your update</h1></div><div class="o-card" style="max-width:640px">
+<textarea class="o-input" style="min-height:160px">Finished the CSV import. Today: release notes. Blocked on API keys.</textarea>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="o-muted">Orbitly finds blockers in what you write</span><button class="o-btn">Post update</button></div></div>`),
+post2:()=>desk('Updates',`<div class="o-top"><h1>Post your update</h1></div><div class="o-card" style="max-width:640px">
+<label class="o-label">Yesterday</label><input class="o-input" value="Finished the CSV import">
+<label class="o-label">Today</label><input class="o-input" value="Release notes for v2.4">
+<label class="o-label">Blocked on</label><input class="o-input" placeholder="Nothing, all clear">
+<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="o-btn">Post update</button></div></div>`),
+post3:()=>desk('Updates',`<div class="o-top"><h1>Post your update</h1><div class="sp"></div><span class="o-chip">⌘↵ to post</span></div>
+<div class="o-grid" style="grid-template-columns:1.2fr 1fr"><div class="o-card">
+<label class="o-label" style="margin-top:0">Yesterday</label><input class="o-input" value="Finished the CSV import">
+<label class="o-label">Today</label><input class="o-input" value="Release notes for v2.4">
+<label class="o-label">Blocked on</label><input class="o-input" value="API keys from Ops">
+<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="o-btn">Post update</button></div></div>
+<div class="o-card"><h3>Pulled from your tools ${S}</h3>${['Merged #482 Import parser','Closed 3 issues in Releases','Reviewed #479 Billing fix'].map(x=>`<div class="o-row"><div class="t"><b>${x}</b><p>GitHub · yesterday</p></div><button class="o-btn ghost">Add</button></div>`).join('')}</div></div>`),
+
+// ---- Phone: today at a glance
+phone1:()=>`<div class="o-ph"><header><div class="o-muted">Tuesday</div><h1>Today</h1></header><main>
+<div class="o-card"><h3>Needs you ${S}</h3>${blockers.map(t=>`<div class="o-row">${av(t[0],t[1])}<div class="t"><b>${t[0]}</b><p>${t[4]}</p></div></div>`).join('')}</div>
+<button class="o-btn" style="justify-content:center;padding:14px">Post your update</button></main>
+<nav class="o-tabs"><span class="on">Today</span><span>Updates</span><span>Team</span></nav></div>`,
+phone2:()=>`<div class="o-ph"><header><div class="o-muted">Tuesday · 4 of 5 in</div><h1>Today</h1><div class="o-seg"><span class="on">Team</span><span>Blockers</span><span>Mine</span></div></header><main>
+${team.slice(0,4).map(t=>`<div class="o-card" style="padding:14px 16px"><div style="display:flex;gap:10px;align-items:center">${av(t[0],t[1])}<b>${t[0]}</b><span style="flex:1"></span>${t[4]?'<span class="o-pill warn">Blocked</span>':'<span class="o-pill ok">On track</span>'}</div><p style="color:var(--t2);margin-top:8px">${t[3]}</p></div>`).join('')}
+</main><nav class="o-tabs"><span class="on">Today</span><span>Updates</span><span>Team</span></nav></div>`,
+phone3:()=>`<div class="o-ph"><header><div class="o-muted">Tuesday</div><h1>Today</h1></header><main>
+<div class="o-grid" style="grid-template-columns:1fr 1fr"><div class="o-card" style="padding:14px"><h3>Updates</h3><div class="o-big" style="font-size:28px">4/5</div></div><div class="o-card" style="padding:14px"><h3>Blockers</h3><div class="o-big" style="font-size:28px;color:var(--warn)">2</div></div></div>
+<div class="o-card"><h3>Updates per day ${S}</h3><div class="o-bars" style="height:64px">${bars}</div></div>
+<div class="o-card"><h3>Needs you</h3>${blockers.map(t=>`<div class="o-row">${av(t[0],t[1])}<div class="t"><b>${t[0]}</b><p>${t[4]}</p></div></div>`).join('')}</div></main>
+<nav class="o-tabs"><span class="on">Today</span><span>Updates</span><span>Team</span></nav></div>`,
+};
+const f=V[screen+v];
+document.body.innerHTML=f?f():`<div style="margin:60px;padding:24px;border:2px dashed #dc2626;border-radius:12px;color:#dc2626;font:600 18px system-ui">MISSING: no screen "${screen}" in iteration ${v}</div>`;
+})();
+</script>
+</body>
+</html>

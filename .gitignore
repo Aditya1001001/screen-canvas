@@ -4,3 +4,4 @@ __pycache__/
 .shots/
 feedback.json
 notes/
+.screen-canvas/
