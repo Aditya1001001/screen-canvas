@@ -8,7 +8,7 @@ It's an [Agent Skill](https://agentskills.io), so it works with any coding agent
 
 ![Every screen and every iteration on one canvas](docs/demo/overview.gif)
 
-▶ **[Watch the full 70-second demo](docs/demo/demo.mp4)**
+▶ **[Watch the launch video](docs/demo/launch.mp4)** (66 seconds) · or the [plain walkthrough](docs/demo/demo.mp4) (70 seconds)
 
 ## Why
 
