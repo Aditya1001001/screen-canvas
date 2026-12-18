@@ -102,7 +102,7 @@ Ask your agent for design work, for example:
 
 > Design three versions of our settings page, from sparse to dense, and put them on a screen canvas.
 
-The skill takes it from there. It maps the screens, builds the iterations as HTML, lays them out on a canvas, starts a small local server, and waits for your feedback.
+The skill takes it from there. It maps the screens, builds the iterations as HTML, checks them with screenshots, lays them out on a canvas, starts a small local server, and waits for your feedback.
 
 ### Try the demo without an agent
 
@@ -137,13 +137,9 @@ python3 scripts/serve.py wait examples/demo
 
 Everything runs on your machine. The server only listens on `127.0.0.1` and refuses writes from other websites. Comments and verdicts are saved in a file next to your designs. Nothing is uploaded anywhere.
 
-## Status and roadmap
+## Status
 
-This is early. The canvas and the feedback loop work. Next up:
-
-- A starter template for new rounds
-
-Feedback and ideas are welcome: [open an issue](https://github.com/Aditya1001001/screen-canvas/issues).
+This is early. The canvas, the feedback loop, the screenshot check and the starter for new rounds all work. What comes next depends on what people need, so feedback and ideas are welcome: [open an issue](https://github.com/Aditya1001001/screen-canvas/issues).
 
 ## License
 

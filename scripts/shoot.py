@@ -406,8 +406,11 @@ def main():
         if cfg and not a.no_canvas:
             canvas_png = out / "_canvas.png"
             for p in browser.shoot((round_dir / "canvas.html").as_uri(), str(canvas_png), (1600, 1000), 1500):
-                if not (p.startswith("Failed to load resource") and p.endswith(".png")):  # missing thumbnails are fine
-                    problems.append(f"canvas.html: {p}")
+                if p.startswith("Failed to load resource") and p.endswith(".png"):
+                    continue  # thumbnails that don't exist yet are fine
+                if any(x.endswith(": " + p) for x in problems):
+                    continue  # already reported for the frame it came from
+                problems.append(f"canvas.html: {p}")
     finally:
         browser.close()
 

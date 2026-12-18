@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design round</title>
+<!--
+  screen-canvas starter. One file renders every screen in every iteration.
+  Route:  app.html?v=N#screen          one iteration of one screen, with a small header to step through them
+          app.html?frame=1&v=N#screen  the same, with only the product window (what canvas.html shows)
+  Add a screen: write V['<screen><N>'] functions below. A screen or iteration that doesn't exist
+  shows a loud MISSING card, so a gap can't pass for a finished screen.
+  Class names start with "s-". Give each round its own prefix (new_round.py does it for you),
+  so CSS copied from an earlier round can't collide with this one.
+-->
+<style>
+/* Design tokens. Source: <where they came from: the project's CSS variables, Tailwind config,
+   Figma variables, or "asked the user">. Use these, not raw values, in everything below. */
+:root{
+  --bg:#f6f7f9; --surface:#fff; --line:#e5e7eb;
+  --text:#111827; --text-2:#4b5563; --text-3:#9ca3af;
+  --accent:#4f46e5; --accent-soft:#eef0ff;
+  --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+  --radius:12px; --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+
+/* Mockup chrome: shown only without ?frame=1 */
+.s-mock{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#111827;color:#d1d5db;font:12px/1.4 var(--font)}
+.s-mock b{color:#fff}.s-mock a{color:#9ca3af;text-decoration:none;padding:2px 7px;border-radius:6px}
+.s-mock a.on{background:#374151;color:#fff}.s-mock .sp{flex:1}
+body.s-framed .s-mock{display:none}
+
+/* Shared components */
+.s-app{display:flex;min-height:100vh}
+.s-side{width:220px;flex:none;background:var(--surface);border-right:1px solid var(--line);padding:18px 12px}
+.s-main{flex:1;min-width:0;padding:28px 36px}
+.s-h1{font-size:24px;letter-spacing:-.02em;margin-bottom:18px}
+.s-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.s-btn{font:600 14px var(--font);border:0;border-radius:9px;padding:9px 15px;background:var(--accent);color:#fff;cursor:pointer}
+.s-sample{font:700 9.5px var(--font);letter-spacing:.08em;color:var(--text-3);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:middle}
+
+/* Loud states, so screenshots catch them */
+.s-missing{margin:40px;padding:48px;border:4px dashed var(--bad);border-radius:20px;color:var(--bad);font:700 36px/1.35 var(--font);background:#fff5f5}
+.s-missing code{font-size:.8em}.s-missing small{display:block;margin-top:12px;font:500 20px/1.4 var(--font)}
+.s-error{position:fixed;left:0;right:0;top:0;z-index:99;background:var(--bad);color:#fff;font:600 13px/1.4 var(--font);padding:8px 14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+window.onerror=(msg,src,line)=>{const b=document.createElement('div');b.className='s-error';
+  b.textContent=`Error: ${msg} (line ${line})`;document.body.appendChild(b)};
+
+/* ---------- Shared data ----------
+   One sample fixture for every screen, so iterations differ in design, not in data.
+   Every made-up value shows the SAMPLE tag in the UI. If you use real data instead,
+   don't commit it unless the user says so. */
+const SAMPLE='<span class="s-sample">SAMPLE</span>';
+const DATA={
+  user:'Alex',
+  items:[['Website refresh','On track'],['Billing migration','Blocked'],['Mobile beta','On track']],
+};
+
+/* ---------- Helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const desk=(body,nav='')=>`<div class="s-app"><aside class="s-side">${nav}</aside><main class="s-main">${body}</main></div>`;
+
+/* ---------- Screens ----------
+   One function per screen and iteration: V['<screen><N>'] returns {html, draw}.
+   draw() is optional and runs after the html is in the page (charts, measurements).
+   Iteration 1 is the sparsest version that still meets the intent; each next one adds one thing.
+   Start every screen with its information budget.
+   SCREENS and ITERATIONS are the plan for this round; the header and MISSING cards use them. */
+const SCREENS=['home'], ITERATIONS=2;
+const V={};
+/* @screens */
+
+/* home
+   Intent: <one sentence on what the user came to do here>
+   Answers: <the one question this screen answers>
+   Primary action: <exactly one>
+   Above the fold: <the 3–5 things that earn a place there>
+   One click away: <everything else, and where it lives> */
+V.home1=()=>({html:desk(`<h1 class="s-h1">Good morning, ${esc(DATA.user)}</h1>
+  <div class="s-card"><b>Needs you</b>${SAMPLE}
+  ${DATA.items.filter(i=>i[1]==='Blocked').map(i=>`<p>${esc(i[0])}</p>`).join('')}</div>`)});
+V.home2=()=>({html:desk(`<h1 class="s-h1">Good morning, ${esc(DATA.user)}</h1>
+  <div class="s-card"><b>All projects</b>${SAMPLE}
+  ${DATA.items.map(i=>`<p>${esc(i[0])} · ${esc(i[1])}</p>`).join('')}</div>`)});
+
+/* @end-screens */
+
+/* ---------- Router ---------- */
+(()=>{
+  const q=new URLSearchParams(location.search),v=q.get('v')||'1',framed=q.get('frame')==='1';
+  const screen=(location.hash.slice(1)||SCREENS[0]).toLowerCase();
+  document.body.classList.toggle('s-framed',framed);
+  const built=Object.keys(V),base=k=>k.replace(/\d+$/,'');
+  const screens=[...new Set([...SCREENS,...built.map(base)])];
+  const n=Math.max(ITERATIONS,...built.filter(k=>base(k)===screen).map(k=>+k.match(/\d+$/)[0]));
+  const mock=`<div class="s-mock"><b>${esc(document.title)}</b>
+    ${screens.map(s=>`<a href="?v=${v}#${s}" class="${s===screen?'on':''}">${s}</a>`).join('')}<span class="sp"></span>
+    ${Array.from({length:n},(_,i)=>i+1).map(i=>`<a href="?v=${i}#${screen}" class="${String(i)===v?'on':''}">v${i}</a>`).join('')}</div>`;
+  const fn=V[screen+v];
+  let out;
+  if(!fn){
+    console.error(`MISSING: no V['${screen}${v}'] in app.html`);
+    out={html:`<div class="s-missing">MISSING: <code>V['${esc(screen+v)}']</code> isn't built yet.<small>
+      Built so far: ${built.map(esc).join(', ')||'nothing'}</small></div>`};
+  }else out=fn();
+  document.getElementById('root').innerHTML=mock+out.html;
+  out.draw&&out.draw();
+})();
+addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
